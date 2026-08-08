@@ -1141,10 +1141,15 @@ function drawActions(r){
 }
 
 /* ── main render ──────────────────────────────────────────── */
-var raf = null;
+/* Debounced with setTimeout, not requestAnimationFrame: rAF is frozen in
+   background tabs, which would leave the whole page blank until focus. */
+var pending = null;
 function recalc(){
-  if (raf) cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(function(){
+  if (pending) clearTimeout(pending);
+  pending = setTimeout(render, 0);
+}
+function render(){
+    pending = null;
     var r = calc();
 
     $("fixedTotal").textContent = money(r.fixed);
@@ -1173,7 +1178,6 @@ function recalc(){
     drawLevers(r);
     drawActions(r);
     drawTable(r);
-  });
 }
 
 /* ── presets ──────────────────────────────────────────────── */
@@ -1272,7 +1276,8 @@ new MutationObserver(recalc).observe(document.documentElement, {attributes:true,
 setFixed(DEFAULT_FIXED);
 if (!load()) { /* defaults already in markup */ }
 paintCurrency();
-recalc();
+render();                                   /* first paint is synchronous */
+window.addEventListener("load", render);    /* re-measure once fonts/layout settle */
 
 })();
 </script>
