@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="حاسبة الربح والخسارة ونقطة التعادل — تنفع لأي بيزنس">
+<title>حاسبة الربح والخسارة</title>
+<style>body{margin:0}h1,h2,h3,p{margin:0}</style>
+</head>
+<body>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   TOKENS — ledger paper, greenbar stripes, ink
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --paper:#FBFCFA;
+  --card:#FFFFFF;
+  --bar:#EDF2EA;          /* greenbar stripe */
+  --rule:#D3DCCF;
+  --rule-soft:#E4EAE1;
+  --ink:#141A13;
+  --ink-2:#4C574B;
+  --ink-3:#7C877A;
+
+  --accent:#3557C7;       /* structural / revenue series */
+  --accent-soft:#E7ECFB;
+  --amber:#C77A0A;        /* cost series */
+  --amber-soft:#FBF0DF;
+  --good:#0E9463;
+  --good-ink:#0A6F49;
+  --good-soft:#E3F4EC;
+  --bad:#D6402F;
+  --bad-ink:#AF2B1D;
+  --bad-soft:#FBE9E6;
+
+  --shadow:0 1px 2px rgba(20,26,19,.05), 0 8px 24px -18px rgba(20,26,19,.35);
+
+  --f-ar:"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --f-num:ui-monospace,"SF Mono",Menlo,"Cascadia Mono","Roboto Mono",monospace;
+
+  --r:10px;
+  --gap:clamp(14px,2.2vw,22px);
+  --maxw:1280px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0F1310; --card:#171C16; --bar:#1B211A;
+    --rule:#2B332A; --rule-soft:#232A22;
+    --ink:#E9EFE7; --ink-2:#A4B0A1; --ink-3:#798577;
+    --accent:#6A8CEE; --accent-soft:#1B2338;
+    --amber:#BC871F; --amber-soft:#2A2313;
+    --good:#2FAE7A; --good-ink:#4CCB93; --good-soft:#132A21;
+    --bad:#DE4F42; --bad-ink:#FF8574; --bad-soft:#2E1815;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1310; --card:#171C16; --bar:#1B211A;
+  --rule:#2B332A; --rule-soft:#232A22;
+  --ink:#E9EFE7; --ink-2:#A4B0A1; --ink-3:#798577;
+  --accent:#6A8CEE; --accent-soft:#1B2338;
+  --amber:#BC871F; --amber-soft:#2A2313;
+  --good:#2FAE7A; --good-ink:#4CCB93; --good-soft:#132A21;
+  --bad:#DE4F42; --bad-ink:#FF8574; --bad-soft:#2E1815;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+}
+:root[data-theme="light"]{
+  --paper:#FBFCFA; --card:#FFFFFF; --bar:#EDF2EA;
+  --rule:#D3DCCF; --rule-soft:#E4EAE1;
+  --ink:#141A13; --ink-2:#4C574B; --ink-3:#7C877A;
+  --accent:#3557C7; --accent-soft:#E7ECFB;
+  --amber:#C77A0A; --amber-soft:#FBF0DF;
+  --good:#0E9463; --good-ink:#0A6F49; --good-soft:#E3F4EC;
+  --bad:#D6402F; --bad-ink:#AF2B1D; --bad-soft:#FBE9E6;
+  --shadow:0 1px 2px rgba(20,26,19,.05), 0 8px 24px -18px rgba(20,26,19,.35);
+}
+
+*{box-sizing:border-box}
+.ledger{
+  direction:rtl; text-align:right;
+  font-family:var(--f-ar);
+  background:var(--paper); color:var(--ink);
+  min-height:100vh;
+  font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding:0 var(--gap) 64px;
+}
+.ledger :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+
+/* ── masthead ───────────────────────────────────────────────── */
+.mast{
+  max-width:var(--maxw); margin:0 auto;
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+  gap:16px; padding:clamp(22px,4vw,40px) 0 16px;
+  border-bottom:2px solid var(--ink);
+}
+.eyebrow{
+  font-family:var(--f-num); font-size:10.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ink-3); margin:0 0 6px;
+}
+.mast h1{
+  margin:0; font-size:clamp(28px,4.4vw,44px); font-weight:800;
+  letter-spacing:-.02em; line-height:1.12; text-wrap:balance;
+}
+.mast .sub{margin:6px 0 0; color:var(--ink-2); font-size:14px; max-width:52ch}
+.tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+
+select,.btn{
+  font-family:var(--f-ar); font-size:13px; color:var(--ink);
+  background:var(--card); border:1px solid var(--rule); border-radius:var(--r);
+  padding:8px 11px; cursor:pointer; transition:border-color .15s, background .15s;
+}
+select:hover,.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.btn.primary:hover{opacity:.88}
+
+/* ── spread: book + rail ────────────────────────────────────── */
+.spread{
+  max-width:var(--maxw); margin:0 auto;
+  display:grid; grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+  gap:var(--gap); padding-top:var(--gap); align-items:start;
+}
+@media (max-width:960px){ .spread{grid-template-columns:1fr} .rail{order:-1} }
+
+.card{
+  background:var(--card); border:1px solid var(--rule);
+  border-radius:var(--r); box-shadow:var(--shadow);
+}
+
+/* ── input groups: the ledger book ──────────────────────────── */
+.book{display:flex; flex-direction:column; gap:var(--gap); min-width:0}
+.grp{overflow:hidden}
+.grp-head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:13px 16px; border-bottom:1px solid var(--rule);
+  background:var(--card);
+}
+.grp-head h2{
+  margin:0; font-size:14.5px; font-weight:700; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:9px;
+}
+.tag{
+  font-family:var(--f-num); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3); border:1px solid var(--rule); border-radius:99px; padding:2px 7px;
+}
+.rows{display:flex; flex-direction:column}
+.row{
+  display:grid; grid-template-columns:minmax(0,1fr) 190px;
+  gap:12px; align-items:center; padding:9px 16px;
+  border-bottom:1px solid var(--rule-soft);
+}
+.row:nth-child(even){background:var(--bar)}
+.row:last-child{border-bottom:0}
+.row-label{font-size:13.5px; display:flex; flex-direction:column; gap:1px; min-width:0}
+.row-label .hint{font-style:normal; font-size:11.5px; color:var(--ink-3); line-height:1.4}
+.row-field{display:flex; align-items:center; gap:7px}
+input[type=number],input[type=text]{
+  font-family:var(--f-num); font-variant-numeric:tabular-nums;
+  font-size:14px; color:var(--ink); background:var(--card);
+  border:1px solid var(--rule); border-radius:7px;
+  padding:7px 9px; width:100%; min-width:0; text-align:right;
+  transition:border-color .15s, box-shadow .15s;
+}
+input[type=text]{font-family:var(--f-ar); text-align:right}
+input:hover{border-color:var(--ink-3)}
+input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+input[type=number]{-moz-appearance:textfield}
+.unit{
+  font-size:11.5px; color:var(--ink-3); white-space:nowrap;
+  flex:0 0 auto; min-width:34px;
+}
+
+/* switch */
+.switch{display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; color:var(--ink-2)}
+.switch input{position:absolute; opacity:0; width:0; height:0}
+.track{
+  width:38px; height:21px; border-radius:99px; background:var(--rule);
+  position:relative; transition:background .18s; flex:0 0 auto;
+}
+.track::after{
+  content:""; position:absolute; top:2.5px; right:2.5px; width:16px; height:16px;
+  border-radius:50%; background:var(--card); transition:transform .18s;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.switch input:checked + .track{background:var(--good)}
+.switch input:checked + .track::after{transform:translateX(-17px)}
+.switch input:focus-visible + .track{outline:2px solid var(--accent); outline-offset:2px}
+.collapsed{display:none}
+
+/* fixed-cost editor */
+.fx-row{
+  display:grid; grid-template-columns:minmax(0,1fr) 150px 34px;
+  gap:10px; align-items:center; padding:8px 16px;
+  border-bottom:1px solid var(--rule-soft);
+}
+.fx-row:nth-child(even){background:var(--bar)}
+.icon-btn{
+  width:30px; height:30px; display:grid; place-items:center;
+  border:1px solid var(--rule); border-radius:7px; background:var(--card);
+  color:var(--ink-3); cursor:pointer; font-size:16px; line-height:1; padding:0;
+  transition:color .15s, border-color .15s;
+}
+.icon-btn:hover{color:var(--bad-ink); border-color:var(--bad)}
+.fx-foot{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 16px}
+.fx-total{font-family:var(--f-num); font-variant-numeric:tabular-nums; font-size:14px; font-weight:600}
+
+/* ── rail: the trial balance ────────────────────────────────── */
+.rail{display:flex; flex-direction:column; gap:14px; position:sticky; top:14px; min-width:0}
+@media (max-width:960px){ .rail{position:static} }
+
+.verdict{padding:20px 18px 18px; position:relative; overflow:hidden}
+.verdict[data-state="profit"]{border-color:color-mix(in srgb,var(--good) 45%,var(--rule))}
+.verdict[data-state="loss"]{border-color:color-mix(in srgb,var(--bad) 45%,var(--rule))}
+.verdict-label{
+  font-family:var(--f-num); font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--ink-3); margin:0 0 4px;
+}
+.verdict h3{margin:0 0 10px; font-size:14px; font-weight:600; color:var(--ink-2)}
+.big{
+  font-family:var(--f-num); font-variant-numeric:tabular-nums;
+  font-size:clamp(34px,5.4vw,50px); font-weight:700; letter-spacing:-.035em;
+  line-height:1; text-align:right;
+}
+.verdict[data-state="profit"] .big{color:var(--good-ink)}
+.verdict[data-state="loss"] .big{color:var(--bad-ink)}
+.big .cur{font-size:.42em; font-weight:500; letter-spacing:0; color:var(--ink-3); margin-inline-start:.35em}
+.verdict-note{margin:10px 0 0; font-size:12.5px; color:var(--ink-2); line-height:1.55}
+.stamp{
+  position:absolute; inset-inline-end:16px; top:18px;
+  transform:rotate(-7deg);
+  font-size:13px; font-weight:800; letter-spacing:.04em;
+  padding:5px 13px; border-radius:5px;
+  border:2px solid currentColor; box-shadow:inset 0 0 0 1px currentColor;
+  opacity:.92;
+}
+.verdict[data-state="profit"] .stamp{color:var(--good-ink); background:var(--good-soft)}
+.verdict[data-state="loss"] .stamp{color:var(--bad-ink); background:var(--bad-soft)}
+
+.kpis{padding:4px 0}
+.kpi{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:baseline;
+  padding:10px 16px; border-bottom:1px solid var(--rule-soft);
+}
+.kpi:nth-child(even){background:var(--bar)}
+.kpi:last-child{border-bottom:0}
+.kpi-k{font-size:12.5px; color:var(--ink-2); display:flex; flex-direction:column; gap:1px}
+.kpi-k small{font-size:11px; color:var(--ink-3)}
+.kpi-v{
+  font-family:var(--f-num); font-variant-numeric:tabular-nums;
+  font-size:15px; font-weight:600; white-space:nowrap;
+}
+.kpi-v.good{color:var(--good-ink)} .kpi-v.bad{color:var(--bad-ink)} .kpi-v.warn{color:var(--amber)}
+
+/* ── analysis strip ─────────────────────────────────────────── */
+.analysis{max-width:var(--maxw); margin:var(--gap) auto 0; display:flex; flex-direction:column; gap:var(--gap)}
+.panel{padding:18px 18px 20px; overflow:hidden}
+.panel-head{margin:0 0 3px; display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap}
+.panel-head h2{margin:0; font-size:17px; font-weight:700; letter-spacing:-.015em}
+.panel-sub{margin:0 0 16px; font-size:12.5px; color:var(--ink-3); max-width:70ch}
+.duo{display:grid; grid-template-columns:1fr 1fr; gap:var(--gap)}
+@media (max-width:900px){ .duo{grid-template-columns:1fr} }
+
+.legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--ink-2); margin-bottom:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.swatch{width:14px; height:3px; border-radius:2px; flex:0 0 auto}
+.swatch.sq{height:11px; width:11px; border-radius:3px}
+
+.chart-wrap{position:relative; width:100%; overflow-x:auto}
+.chart-wrap svg{display:block; width:100%; height:auto; min-width:340px}
+.tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .12s;
+  background:var(--card); border:1px solid var(--rule); border-radius:8px;
+  box-shadow:var(--shadow); padding:9px 11px; font-size:12px; min-width:150px; z-index:5;
+}
+.tip.on{opacity:1}
+.tip .t-title{font-weight:700; margin-bottom:6px; font-size:12.5px}
+.tip .t-row{display:flex; justify-content:space-between; gap:14px; line-height:1.75}
+.tip .t-row b{font-family:var(--f-num); font-variant-numeric:tabular-nums; font-weight:600; direction:ltr}
+
+/* sensitivity */
+.lever{
+  display:grid; grid-template-columns:minmax(120px,1.1fr) minmax(0,2fr) 108px;
+  gap:12px; align-items:center; padding:9px 12px; border-bottom:1px solid var(--rule-soft);
+  border-radius:6px;
+}
+.lever:nth-child(even){background:var(--bar)}
+.lever.top{background:var(--accent-soft); border-color:transparent}
+.lever-k{font-size:13px; display:flex; align-items:center; gap:7px; min-width:0}
+.rank{
+  font-family:var(--f-num); font-size:10px; color:var(--ink-3);
+  border:1px solid var(--rule); border-radius:4px; padding:1px 5px; flex:0 0 auto;
+}
+.lever.top .rank{color:var(--accent); border-color:var(--accent)}
+.lever-bar{height:9px; background:var(--rule-soft); border-radius:99px; overflow:hidden}
+.lever-bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s ease}
+.lever-v{
+  font-family:var(--f-num); font-variant-numeric:tabular-nums; font-size:13px;
+  text-align:left; direction:ltr; color:var(--good-ink); font-weight:600;
+}
+
+/* actions */
+.acts{display:flex; flex-direction:column; gap:9px}
+.act{
+  display:grid; grid-template-columns:auto minmax(0,1fr); gap:11px; align-items:start;
+  padding:12px 13px; border-radius:9px; border:1px solid var(--rule); background:var(--card);
+}
+.act[data-sev="critical"]{background:var(--bad-soft); border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.act[data-sev="warning"]{background:var(--amber-soft); border-color:color-mix(in srgb,var(--amber) 32%,transparent)}
+.act[data-sev="good"]{background:var(--good-soft); border-color:color-mix(in srgb,var(--good) 32%,transparent)}
+.chip{
+  font-size:10.5px; font-weight:700; letter-spacing:.02em; padding:3px 8px; border-radius:5px;
+  white-space:nowrap; border:1px solid currentColor;
+}
+.act[data-sev="critical"] .chip{color:var(--bad-ink)}
+.act[data-sev="warning"] .chip{color:var(--amber)}
+.act[data-sev="good"] .chip{color:var(--good-ink)}
+.act[data-sev="info"] .chip{color:var(--ink-3)}
+.act p{margin:0; font-size:13.5px; line-height:1.6}
+.act p b{font-family:var(--f-num); font-variant-numeric:tabular-nums; font-weight:700; direction:ltr; display:inline-block}
+
+/* P&L table */
+details.pnl summary{
+  cursor:pointer; font-size:13.5px; font-weight:600; padding:4px 0; color:var(--ink-2);
+  list-style:none;
+}
+details.pnl summary::-webkit-details-marker{display:none}
+details.pnl summary::before{content:"▸ "; color:var(--ink-3)}
+details.pnl[open] summary::before{content:"▾ "}
+table.pnl-t{width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px}
+table.pnl-t th,table.pnl-t td{padding:8px 12px; border-bottom:1px solid var(--rule-soft); text-align:right}
+table.pnl-t thead th{
+  font-family:var(--f-num); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:500; border-bottom:1px solid var(--rule);
+}
+table.pnl-t tbody tr:nth-child(even){background:var(--bar)}
+table.pnl-t td.n{
+  font-family:var(--f-num); font-variant-numeric:tabular-nums; direction:ltr; text-align:left;
+}
+table.pnl-t tr.sum td{font-weight:700; border-top:1px solid var(--rule); border-bottom:2px solid var(--ink)}
+table.pnl-t tr.sub td{font-weight:600; border-top:1px solid var(--rule)}
+
+.foot{
+  max-width:var(--maxw); margin:36px auto 0; padding-top:16px;
+  border-top:1px solid var(--rule); font-size:12px; color:var(--ink-3);
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+
+@media (max-width:560px){
+  .row{grid-template-columns:minmax(0,1fr) 132px; gap:9px}
+  .fx-row{grid-template-columns:minmax(0,1.15fr) 96px 30px; gap:7px}
+  .lever{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px; gap:8px; padding:9px 8px}
+  .kpi{padding:10px 13px}
+  .verdict{padding-top:44px}
+  .stamp{top:14px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+/* print */
+@media print{
+  .ledger{background:#fff; color:#000; padding:0}
+  .tools,.icon-btn,.fx-foot .btn{display:none !important}
+  .card{box-shadow:none; break-inside:avoid}
+  .spread{grid-template-columns:1fr 1fr}
+  .rail{position:static}
+  .analysis{gap:14px}
+  .panel{break-inside:avoid}
+  details.pnl{display:block}
+  details.pnl > summary{display:none}
+}
+</style>
+
+<div class="ledger" lang="ar" dir="rtl">
+
+  <header class="mast">
+    <div>
+      <p class="eyebrow">Profit &amp; Break-Even Calculator</p>
+      <h1>هل بيزنسك بيكسب ولا بيخسر؟</h1>
+      <p class="sub">دخّل أرقامك الشهرية، والحاسبة تطلعلك صافي الربح، نقطة التعادل، أقصى CPA مسموح بيه، وأكبر رافعة تشتغل عليها.</p>
+    </div>
+    <div class="tools">
+      <select id="preset" aria-label="نموذج جاهز">
+        <option value="">— ابدأ من نموذج جاهز —</option>
+        <option value="ecom">متجر إلكتروني (دفع عند الاستلام)</option>
+        <option value="cafe">كافيه / مطعم</option>
+        <option value="agency">وكالة أو خدمات</option>
+        <option value="saas">اشتراكات شهرية / SaaS</option>
+        <option value="retail">محل / تجزئة</option>
+      </select>
+      <select id="currency" aria-label="العملة">
+        <option value="EGP">ج.م</option>
+        <option value="SAR">ر.س</option>
+        <option value="AED">د.إ</option>
+        <option value="QAR">ر.ق</option>
+        <option value="KWD">د.ك</option>
+        <option value="USD">$</option>
+        <option value="EUR">€</option>
+        <option value="MAD">د.م</option>
+        <option value="JOD">د.أ</option>
+      </select>
+      <button class="btn" id="btnSave" type="button">حفظ</button>
+      <button class="btn" id="btnReset" type="button">تصفير</button>
+      <button class="btn primary" id="btnPrint" type="button">طباعة / PDF</button>
+    </div>
+  </header>
+
+  <div class="spread">
+
+    <!-- ══ THE BOOK: inputs ══ -->
+    <main class="book">
+
+      <section class="card grp">
+        <div class="grp-head"><h2>المبيعات <span class="tag">Revenue</span></h2></div>
+        <div class="rows">
+          <label class="row">
+            <span class="row-label">عدد الطلبات / العملاء شهرياً
+              <em class="hint">الطلبات اللي بتوصلك قبل أي إلغاء</em></span>
+            <span class="row-field"><input id="orders" type="number" min="0" step="1" value="600" dir="ltr"><span class="unit">طلب</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">متوسط قيمة الطلب (AOV)
+              <em class="hint">إجمالي المبيعات ÷ عدد الطلبات</em></span>
+            <span class="row-field"><input id="price" type="number" min="0" step="1" value="750" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card grp">
+        <div class="grp-head"><h2>تكلفة الطلب الواحد <span class="tag">Variable</span></h2></div>
+        <div class="rows">
+          <label class="row">
+            <span class="row-label">تكلفة المنتج أو الخدمة (COGS)
+              <em class="hint">اللي بتدفعه فعلاً عشان توفّر الطلب</em></span>
+            <span class="row-field"><input id="cogs" type="number" min="0" step="1" value="300" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">الشحن أو التوصيل
+              <em class="hint">تكلفة توصيل الطلب الواصل</em></span>
+            <span class="row-field"><input id="ship" type="number" min="0" step="1" value="55" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">التغليف ومصاريف التنفيذ
+              <em class="hint">بتتحسب على كل طلب بيتشحن حتى لو رجع</em></span>
+            <span class="row-field"><input id="pack" type="number" min="0" step="1" value="15" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">رسوم الدفع أو عمولة المنصة
+              <em class="hint">نسبة من قيمة الطلب</em></span>
+            <span class="row-field"><input id="fee" type="number" min="0" max="100" step="0.1" value="2.5" dir="ltr"><span class="unit">%</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card grp">
+        <div class="grp-head">
+          <h2>التسويق <span class="tag">Marketing</span></h2>
+          <span class="tag" id="cacTag">CPA —</span>
+        </div>
+        <div class="rows">
+          <label class="row">
+            <span class="row-label">ميزانية الإعلانات الشهرية
+              <em class="hint">كل اللي بتصرفه على جلب العملاء</em></span>
+            <span class="row-field"><input id="ads" type="number" min="0" step="100" value="45000" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card grp">
+        <div class="grp-head">
+          <h2>الدفع عند الاستلام <span class="tag">COD</span></h2>
+          <label class="switch">
+            <input type="checkbox" id="codOn" checked>
+            <span class="track" aria-hidden="true"></span>
+            <span>مفعّل</span>
+          </label>
+        </div>
+        <div class="rows" id="codRows">
+          <label class="row">
+            <span class="row-label">نسبة تأكيد الطلبات
+              <em class="hint">الطلبات اللي بتعدّي من الكول سنتر وتتشحن</em></span>
+            <span class="row-field"><input id="confirm" type="number" min="1" max="100" step="1" value="75" dir="ltr"><span class="unit">%</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">نسبة التسليم
+              <em class="hint">من المشحون: اللي العميل استلمه ودفع</em></span>
+            <span class="row-field"><input id="deliver" type="number" min="1" max="100" step="1" value="70" dir="ltr"><span class="unit">%</span></span>
+          </label>
+          <label class="row">
+            <span class="row-label">تكلفة الطلب المرتجع (RTO)
+              <em class="hint">شحن رايح جاي على الطلب اللي رجع</em></span>
+            <span class="row-field"><input id="rto" type="number" min="0" step="1" value="45" dir="ltr"><span class="unit cur-unit">ج.م</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card grp">
+        <div class="grp-head"><h2>المصاريف الثابتة شهرياً <span class="tag">Fixed</span></h2></div>
+        <div id="fixedRows"></div>
+        <div class="fx-foot">
+          <button class="btn" id="btnAddFixed" type="button">+ إضافة بند</button>
+          <span class="fx-total">الإجمالي: <span id="fixedTotal" dir="ltr">0</span></span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ══ THE RAIL: trial balance ══ -->
+    <aside class="rail">
+      <div class="card verdict" id="verdict" data-state="profit">
+        <div class="stamp" id="stamp">ربح</div>
+        <p class="verdict-label">Monthly Net</p>
+        <h3>صافي الربح الشهري</h3>
+        <div class="big"><span id="netProfit">0</span><span class="cur cur-unit">ج.م</span></div>
+        <p class="verdict-note" id="verdictNote"></p>
+      </div>
+
+      <div class="card kpis" id="kpis"></div>
+    </aside>
+  </div>
+
+  <!-- ══ ANALYSIS ══ -->
+  <div class="analysis">
+
+    <section class="card panel">
+      <div class="panel-head"><h2>فلوسك رايحة فين</h2></div>
+      <p class="panel-sub">شلال من إجمالي الإيراد لغاية صافي الربح — كل عمود بيوريك قد إيه البند ده بياكل من الإيراد.</p>
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch sq" style="background:var(--accent)"></i> إجمالي</span>
+        <span><i class="swatch sq" style="background:var(--amber)"></i> خصم</span>
+        <span><i class="swatch sq" style="background:var(--good)"></i> ربح</span>
+        <span><i class="swatch sq" style="background:var(--bad)"></i> خسارة</span>
+      </div>
+      <div class="chart-wrap" id="wfWrap">
+        <svg id="waterfall" role="img" aria-label="شلال من الإيراد إلى صافي الربح"></svg>
+        <div class="tip" id="wfTip"></div>
+      </div>
+
+      <details class="pnl" style="margin-top:14px">
+        <summary>عرض قائمة الدخل كجدول</summary>
+        <div style="overflow-x:auto">
+          <table class="pnl-t" id="pnlTable">
+            <thead><tr><th>البند</th><th style="text-align:left">القيمة</th><th style="text-align:left">% من الإيراد</th><th style="text-align:left">للطلب الواصل</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <div class="duo">
+      <section class="card panel">
+        <div class="panel-head"><h2>نقطة التعادل</h2></div>
+        <p class="panel-sub">عند كام طلب واصل بتغطي كل تكاليفك؟ قبل التقاطع خسارة، بعده ربح.</p>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--accent)"></i> الإيراد</span>
+          <span><i class="swatch" style="background:var(--amber)"></i> إجمالي التكلفة</span>
+          <span><i class="swatch sq" style="background:var(--ink-3);opacity:.5"></i> وضعك الحالي</span>
+        </div>
+        <div class="chart-wrap" id="beWrap">
+          <svg id="beChart" role="img" aria-label="منحنى نقطة التعادل"></svg>
+          <div class="tip" id="beTip"></div>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head"><h2>أكبر رافعة عندك</h2></div>
+        <p class="panel-sub">لو حسّنت كل بند 10% لوحده — أنهي واحد هيزوّد ربحك أكتر؟ ابدأ من فوق.</p>
+        <div id="levers"></div>
+      </section>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>اعمل إيه دلوقتي</h2></div>
+      <p class="panel-sub">قراءة أرقامك ترجمة لخطوات — مرتبة بالأهم.</p>
+      <div class="acts" id="acts"></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>كل الأرقام شهرية. الحسابات تقديرية وبتفترض إن السعر والتكاليف ثابتة خلال الشهر.</span>
+    <span id="savedNote"></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+document.documentElement.setAttribute("dir","rtl");
+document.documentElement.setAttribute("lang","ar");
+if (!document.querySelector("meta[name=viewport]")){
+  var vp = document.createElement("meta");
+  vp.setAttribute("name","viewport");
+  vp.setAttribute("content","width=device-width, initial-scale=1");
+  document.head.appendChild(vp);
+}
+
+/* ── currency ─────────────────────────────────────────────── */
+var CUR = {EGP:"ج.م", SAR:"ر.س", AED:"د.إ", QAR:"ر.ق", KWD:"د.ك", USD:"$", EUR:"€", MAD:"د.م", JOD:"د.أ"};
+var cur = "EGP";
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* U+2068 / U+2069 isolate every figure so Latin digits never reorder
+   when they sit inside an Arabic sentence. */
+var ISO = "⁨", POP = "⁩";
+function fmt(v, d){
+  if (v === Infinity) return ISO + "∞" + POP;
+  if (!isFinite(v)) return "—";
+  d = d || 0;
+  return ISO + new Intl.NumberFormat("en-US",{minimumFractionDigits:d, maximumFractionDigits:d}).format(v) + POP;
+}
+function money(v, d){ return fmt(v, d); }
+function compact(v){
+  var a = Math.abs(v);
+  if (a >= 1e6) return (v/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,"") + "M";
+  if (a >= 1e3) return (v/1e3).toFixed(a>=1e4?0:1).replace(/\.0$/,"") + "K";
+  return String(Math.round(v));
+}
+function pct(v, d){
+  if(!isFinite(v)) return "—";
+  d = d===undefined ? 1 : d;
+  return ISO + new Intl.NumberFormat("en-US",{minimumFractionDigits:d, maximumFractionDigits:d}).format(v*100) + "%" + POP;
+}
+function num(id){ var el=$(id); if(!el) return 0; var v=parseFloat(el.value); return isFinite(v)?v:0; }
+
+/* ── fixed-cost rows ──────────────────────────────────────── */
+var DEFAULT_FIXED = [
+  {name:"إيجار المخزن",       amount:10000},
+  {name:"مرتبات وأجور",       amount:20000},
+  {name:"اشتراكات وبرامج",    amount:3500},
+  {name:"مصاريف أخرى",        amount:4500}
+];
+
+function fixedRowEl(name, amount){
+  var wrap = document.createElement("div");
+  wrap.className = "fx-row";
+  var n = document.createElement("input");
+  n.type = "text"; n.className = "fx-name"; n.value = name; n.placeholder = "اسم البند";
+  n.setAttribute("aria-label","اسم البند الثابت");
+  var a = document.createElement("input");
+  a.type = "number"; a.className = "fx-amt"; a.min = "0"; a.step = "100";
+  a.value = amount; a.dir = "ltr"; a.setAttribute("aria-label","قيمة البند");
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "icon-btn"; b.title = "حذف البند";
+  b.setAttribute("aria-label","حذف البند"); b.textContent = "×";
+  b.addEventListener("click", function(){ wrap.remove(); recalc(); });
+  wrap.appendChild(n); wrap.appendChild(a); wrap.appendChild(b);
+  return wrap;
+}
+function setFixed(list){
+  var host = $("fixedRows");
+  host.textContent = "";
+  list.forEach(function(f){ host.appendChild(fixedRowEl(f.name, f.amount)); });
+}
+function readFixed(){
+  return [].slice.call(document.querySelectorAll(".fx-row")).map(function(r){
+    var v = parseFloat(r.querySelector(".fx-amt").value);
+    return {name: r.querySelector(".fx-name").value || "بند", amount: isFinite(v)?v:0};
+  });
+}
+
+/* ── the engine ───────────────────────────────────────────── */
+function calc(){
+  var cod      = $("codOn").checked;
+  var orders   = Math.max(0, num("orders"));
+  var price    = Math.max(0, num("price"));
+  var cogs     = Math.max(0, num("cogs"));
+  var ship     = Math.max(0, num("ship"));
+  var pack     = Math.max(0, num("pack"));
+  var feePct   = Math.max(0, num("fee")) / 100;
+  var ads      = Math.max(0, num("ads"));
+  var cRate    = cod ? Math.min(1, Math.max(0.01, num("confirm")/100)) : 1;
+  var dRate    = cod ? Math.min(1, Math.max(0.01, num("deliver")/100)) : 1;
+  var rto      = cod ? Math.max(0, num("rto")) : 0;
+
+  var fixedList = readFixed();
+  var fixed = fixedList.reduce(function(s,f){ return s + f.amount; }, 0);
+
+  var shipped   = orders * cRate;
+  var delivered = shipped * dRate;
+  var returned  = shipped - delivered;
+
+  /* variable cost expressed per ONE delivered order — folds the RTO tax in */
+  var vCogs = cogs;
+  var vShip = ship;
+  var vFee  = price * feePct;
+  var vPack = pack / dRate;
+  var vRto  = rto * (1 - dRate) / dRate;
+  var varUnit = vCogs + vShip + vFee + vPack + vRto;
+
+  var cm       = price - varUnit;               /* contribution margin per delivered order */
+  var revenue  = delivered * price;
+  var cogsTot  = delivered * vCogs;
+  var shipTot  = delivered * (vShip + vPack + vRto);
+  var feeTot   = delivered * vFee;
+  var varTot   = delivered * varUnit;
+  var contrib  = delivered * cm;
+  var profit   = contrib - ads - fixed;
+
+  var overhead  = ads + fixed;
+  var beOrders  = cm > 0 ? overhead / cm : Infinity;
+  var beRaw     = isFinite(beOrders) ? beOrders / (cRate * dRate) : Infinity;
+  var beRevenue = isFinite(beOrders) ? beOrders * price : Infinity;
+  var safety    = (delivered > 0 && isFinite(beOrders)) ? (delivered - beOrders) / delivered : NaN;
+
+  var cac    = delivered > 0 ? ads / delivered : 0;
+  var maxCPA = cm;
+  var roas   = ads > 0 ? revenue / ads : Infinity;
+  var beRoas = cm > 0 ? price / cm : Infinity;
+
+  /* delivery rate needed to break even, holding everything else */
+  var A = price - cogs - ship - price * feePct;
+  var beDeliver = (shipped > 0 && (A + rto) > 0)
+    ? (rto + pack + overhead / shipped) / (A + rto)
+    : NaN;
+
+  return {
+    cod:cod, orders:orders, price:price, ads:ads, fixed:fixed, fixedList:fixedList,
+    cRate:cRate, dRate:dRate, shipped:shipped, delivered:delivered, returned:returned,
+    varUnit:varUnit, cm:cm, revenue:revenue, cogsTot:cogsTot, shipTot:shipTot, feeTot:feeTot,
+    varTot:varTot, contrib:contrib, profit:profit, overhead:overhead,
+    netMargin: revenue > 0 ? profit / revenue : NaN,
+    cmPct: price > 0 ? cm / price : NaN,
+    beOrders:beOrders, beRaw:beRaw, beRevenue:beRevenue, safety:safety,
+    cac:cac, maxCPA:maxCPA, roas:roas, beRoas:beRoas, beDeliver:beDeliver
+  };
+}
+
+/* profit under a tweaked input — used for the lever ranking */
+function profitWith(over){
+  var cod    = $("codOn").checked;
+  var orders = over.orders !== undefined ? over.orders : Math.max(0,num("orders"));
+  var price  = over.price  !== undefined ? over.price  : Math.max(0,num("price"));
+  var cogs   = over.cogs   !== undefined ? over.cogs   : Math.max(0,num("cogs"));
+  var ads    = over.ads    !== undefined ? over.ads    : Math.max(0,num("ads"));
+  var fixed  = over.fixed  !== undefined ? over.fixed  : readFixed().reduce(function(s,f){return s+f.amount;},0);
+  var dR     = over.dRate  !== undefined ? over.dRate  : (cod ? Math.min(1,Math.max(0.01,num("deliver")/100)) : 1);
+  var cR     = cod ? Math.min(1,Math.max(0.01,num("confirm")/100)) : 1;
+  var ship = Math.max(0,num("ship")), pack = Math.max(0,num("pack"));
+  var feePct = Math.max(0,num("fee"))/100, rto = cod ? Math.max(0,num("rto")) : 0;
+
+  var shipped = orders * cR, delivered = shipped * dR;
+  var varUnit = cogs + ship + price*feePct + pack/dR + rto*(1-dR)/dR;
+  return delivered * (price - varUnit) - ads - fixed;
+}
+
+function unitWord(r){ return r.cod ? "طلب واصل" : "طلب"; }
+
+/* ── SVG helpers ──────────────────────────────────────────── */
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs){
+  var n = document.createElementNS(NS, tag);
+  for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function txt(x, y, s, attrs){
+  var t = el("text", attrs || {});
+  t.setAttribute("x", x); t.setAttribute("y", y);
+  t.textContent = s;
+  return t;
+}
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function niceStep(range, target){
+  var raw = range / Math.max(1,target);
+  var mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  var n = raw / mag;
+  var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+  return step * mag;
+}
+
+/* ── waterfall ────────────────────────────────────────────── */
+function drawWaterfall(r){
+  var svg = $("waterfall"), wrap = $("wfWrap"), tip = $("wfTip");
+  svg.textContent = "";
+  var W = Math.max(360, wrap.clientWidth || 700), H = 320;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("height", H);
+
+  var M = {t:34, r:16, b:52, l:52};
+  var pw = W - M.l - M.r, ph = H - M.t - M.b;
+
+  var steps = [
+    {k:"الإيراد",        v: r.revenue,   type:"total"},
+    {k:"تكلفة المنتج",   v:-r.cogsTot,   type:"down"},
+    {k:"شحن ومرتجع",     v:-r.shipTot,   type:"down"},
+    {k:"رسوم الدفع",     v:-r.feeTot,    type:"down"},
+    {k:"التسويق",        v:-r.ads,       type:"down"},
+    {k:"مصاريف ثابتة",   v:-r.fixed,     type:"down"},
+    {k:"صافي الربح",     v: r.profit,    type:"result"}
+  ];
+
+  /* cumulative bases */
+  var run = 0, bars = [];
+  steps.forEach(function(s, i){
+    if (s.type === "total"){ bars.push({s:s, from:0, to:s.v}); run = s.v; }
+    else if (s.type === "result"){ bars.push({s:s, from:0, to:s.v}); }
+    else { bars.push({s:s, from:run, to:run + s.v}); run += s.v; }
+  });
+
+  var vals = [0];
+  bars.forEach(function(b){ vals.push(b.from, b.to); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  if (hi === lo) hi = lo + 1;
+  var padv = (hi - lo) * 0.12;
+  lo -= padv; hi += padv;
+  var y = function(v){ return M.t + ph - (v - lo) / (hi - lo) * ph; };
+
+  var g = el("g", {});
+  /* grid */
+  var step = niceStep(hi - lo, 4);
+  for (var gv = Math.ceil(lo/step)*step; gv <= hi; gv += step){
+    g.appendChild(el("line",{x1:M.l, x2:M.l+pw, y1:y(gv), y2:y(gv),
+      stroke: css("--rule-soft"), "stroke-width":1}));
+    g.appendChild(txt(M.l - 8, y(gv) + 4, compact(gv), {
+      "text-anchor":"end", fill:css("--ink-3"), "font-size":10, "font-family":"var(--f-num)"}));
+  }
+  /* zero line */
+  g.appendChild(el("line",{x1:M.l, x2:M.l+pw, y1:y(0), y2:y(0), stroke:css("--rule"), "stroke-width":1.5}));
+
+  var n = bars.length, slot = pw / n, bw = Math.min(56, slot * 0.56);
+  bars.forEach(function(b, i){
+    /* RTL: first step on the right */
+    var cx = M.l + pw - (i + 0.5) * slot;
+    var yTop = Math.min(y(b.from), y(b.to));
+    var hgt  = Math.max(2, Math.abs(y(b.from) - y(b.to)));
+    var color = b.s.type === "total" ? css("--accent")
+              : b.s.type === "result" ? (b.s.v >= 0 ? css("--good") : css("--bad"))
+              : css("--amber");
+
+    var rect = el("rect",{x:cx - bw/2, y:yTop, width:bw, height:hgt, rx:4, fill:color});
+    rect.style.cursor = "default";
+    g.appendChild(rect);
+
+    /* connector to the next bar */
+    if (i < n - 1 && bars[i+1].s.type !== "result"){
+      var nx = M.l + pw - (i + 1.5) * slot;
+      g.appendChild(el("line",{x1:cx - bw/2, x2:nx + bw/2, y1:y(b.to), y2:y(b.to),
+        stroke:css("--ink-3"), "stroke-width":1, "stroke-dasharray":"3 3", opacity:.55}));
+    }
+
+    /* value label */
+    var lblY = b.to >= b.from ? yTop - 7 : yTop + hgt + 14;
+    var sign = b.s.type === "down" ? "−" : "";
+    g.appendChild(txt(cx, lblY, sign + compact(Math.abs(b.s.v)), {
+      "text-anchor":"middle", fill: b.s.type==="result" ? color : css("--ink-2"),
+      "font-size":11, "font-weight":b.s.type==="down"?500:700, "font-family":"var(--f-num)"}));
+
+    /* category label */
+    g.appendChild(txt(cx, M.t + ph + 20, b.s.k, {
+      "text-anchor":"middle", fill:css("--ink-2"), "font-size":11}));
+
+    /* hover */
+    var hit = el("rect",{x:cx - slot/2, y:M.t, width:slot, height:ph, fill:"transparent"});
+    hit.addEventListener("mouseenter", function(){
+      var share = r.revenue > 0 ? Math.abs(b.s.v)/r.revenue : 0;
+      tip.innerHTML = '<div class="t-title">' + b.s.k + '</div>' +
+        '<div class="t-row"><span>القيمة</span><b>' + sign + money(Math.abs(b.s.v)) + '</b></div>' +
+        '<div class="t-row"><span>% من الإيراد</span><b>' + pct(share) + '</b></div>' +
+        (r.delivered>0 ? '<div class="t-row"><span>للطلب الواصل</span><b>' + money(Math.abs(b.s.v)/r.delivered,1) + '</b></div>' : '');
+      tip.classList.add("on");
+      var tx = Math.max(6, Math.min(wrap.clientWidth - 172, cx - 78));
+      tip.style.left = tx + "px";
+      tip.style.top = Math.max(4, yTop - 12) + "px";
+    });
+    hit.addEventListener("mouseleave", function(){ tip.classList.remove("on"); });
+    g.appendChild(hit);
+  });
+
+  svg.appendChild(g);
+}
+
+/* ── break-even chart ─────────────────────────────────────── */
+function drawBreakEven(r){
+  var svg = $("beChart"), wrap = $("beWrap"), tip = $("beTip");
+  svg.textContent = "";
+  var W = Math.max(340, wrap.clientWidth || 460), H = 300;
+  svg.setAttribute("viewBox","0 0 " + W + " " + H);
+  svg.setAttribute("height", H);
+
+  var M = {t:20, r:52, b:44, l:52};
+  var pw = W - M.l - M.r, ph = H - M.t - M.b;
+
+  var be = isFinite(r.beOrders) ? r.beOrders : 0;
+  var xMax = Math.max(r.delivered * 1.6, be * 1.5, 10);
+  var yMax = Math.max(r.price * xMax, r.overhead + r.varUnit * xMax, 1) * 1.05;
+
+  var X = function(v){ return M.l + pw - (v / xMax) * pw; };   /* RTL: 0 on the right */
+  var Y = function(v){ return M.t + ph - (v / yMax) * ph; };
+
+  var g = el("g",{});
+  var step = niceStep(yMax, 4);
+  for (var gv = step; gv <= yMax; gv += step){
+    g.appendChild(el("line",{x1:M.l, x2:M.l+pw, y1:Y(gv), y2:Y(gv), stroke:css("--rule-soft"), "stroke-width":1}));
+    g.appendChild(txt(M.l - 8, Y(gv)+4, compact(gv), {"text-anchor":"end", fill:css("--ink-3"), "font-size":10, "font-family":"var(--f-num)"}));
+  }
+  /* axes */
+  g.appendChild(el("line",{x1:M.l, x2:M.l+pw, y1:Y(0), y2:Y(0), stroke:css("--rule"), "stroke-width":1.5}));
+
+  var xStep = niceStep(xMax, 4);
+  for (var xv = 0; xv <= xMax + 1; xv += xStep){
+    g.appendChild(txt(X(xv), M.t + ph + 18, compact(xv), {"text-anchor":"middle", fill:css("--ink-3"), "font-size":10, "font-family":"var(--f-num)"}));
+  }
+  g.appendChild(txt(M.l + pw/2, H - 6, r.cod ? "عدد الطلبات الواصلة شهرياً" : "عدد الطلبات شهرياً",
+    {"text-anchor":"middle", fill:css("--ink-3"), "font-size":10.5}));
+
+  var revAt  = function(x){ return r.price * x; };
+  var costAt = function(x){ return r.overhead + r.varUnit * x; };
+
+  /* shaded regions between the two lines */
+  function region(x0, x1, fill){
+    if (x1 <= x0) return;
+    var d = "M " + X(x0) + " " + Y(revAt(x0)) + " L " + X(x1) + " " + Y(revAt(x1)) +
+            " L " + X(x1) + " " + Y(costAt(x1)) + " L " + X(x0) + " " + Y(costAt(x0)) + " Z";
+    g.appendChild(el("path",{d:d, fill:fill, opacity:.13}));
+  }
+  if (isFinite(be) && be > 0 && be < xMax){
+    region(0, be, css("--bad"));
+    region(be, xMax, css("--good"));
+  } else if (r.cm <= 0){
+    region(0, xMax, css("--bad"));
+  } else {
+    region(0, xMax, css("--good"));
+  }
+
+  /* lines */
+  g.appendChild(el("line",{x1:X(0), y1:Y(costAt(0)), x2:X(xMax), y2:Y(costAt(xMax)),
+    stroke:css("--amber"), "stroke-width":2, "stroke-linecap":"round"}));
+  g.appendChild(el("line",{x1:X(0), y1:Y(0), x2:X(xMax), y2:Y(revAt(xMax)),
+    stroke:css("--accent"), "stroke-width":2, "stroke-linecap":"round"}));
+
+  /* direct end labels */
+  g.appendChild(txt(X(xMax) - 4, Y(revAt(xMax)) - 6, "الإيراد", {"text-anchor":"start", fill:css("--accent"), "font-size":11, "font-weight":600}));
+  g.appendChild(txt(X(xMax) - 4, Y(costAt(xMax)) + 14, "التكلفة", {"text-anchor":"start", fill:css("--amber"), "font-size":11, "font-weight":600}));
+
+  /* break-even marker */
+  if (isFinite(be) && be > 0 && be < xMax){
+    var bx = X(be), by = Y(revAt(be));
+    g.appendChild(el("line",{x1:bx, x2:bx, y1:by, y2:Y(0), stroke:css("--ink-3"), "stroke-width":1, "stroke-dasharray":"4 4"}));
+    g.appendChild(el("circle",{cx:bx, cy:by, r:6, fill:css("--card"), stroke:css("--ink"), "stroke-width":2}));
+    var lx = be / xMax > 0.7 ? bx + 10 : bx - 10;
+    var anchor = be / xMax > 0.7 ? "start" : "end";
+    g.appendChild(txt(lx, by - 12, "تعادل " + compact(Math.ceil(be)) + " طلب", {"text-anchor":anchor, fill:css("--ink"), "font-size":11, "font-weight":700}));
+  }
+
+  /* current position */
+  if (r.delivered > 0 && r.delivered < xMax){
+    var cxp = X(r.delivered);
+    g.appendChild(el("line",{x1:cxp, x2:cxp, y1:M.t, y2:Y(0), stroke:css("--ink-3"), "stroke-width":1.5, "stroke-dasharray":"2 4", opacity:.7}));
+    g.appendChild(el("circle",{cx:cxp, cy:Y(revAt(r.delivered)), r:4.5, fill:css("--accent"), stroke:css("--card"), "stroke-width":2}));
+    g.appendChild(el("circle",{cx:cxp, cy:Y(costAt(r.delivered)), r:4.5, fill:css("--amber"), stroke:css("--card"), "stroke-width":2}));
+    g.appendChild(txt(cxp, M.t - 4, "دلوقتي", {"text-anchor":"middle", fill:css("--ink-2"), "font-size":10}));
+  }
+
+  /* hover crosshair */
+  var hair = el("line",{x1:0,x2:0,y1:M.t,y2:M.t+ph, stroke:css("--ink"), "stroke-width":1, opacity:0});
+  g.appendChild(hair);
+  var hit = el("rect",{x:M.l, y:M.t, width:pw, height:ph, fill:"transparent"});
+  hit.style.cursor = "crosshair";
+  hit.addEventListener("mousemove", function(ev){
+    var box = svg.getBoundingClientRect();
+    var px = (ev.clientX - box.left) * (W / box.width);
+    var v = Math.max(0, Math.min(xMax, (M.l + pw - px) / pw * xMax));
+    hair.setAttribute("x1", X(v)); hair.setAttribute("x2", X(v));
+    hair.setAttribute("opacity", .35);
+    var p = revAt(v) - costAt(v);
+    tip.innerHTML = '<div class="t-title">' + fmt(Math.round(v)) + ' ' + unitWord(r) + '</div>' +
+      '<div class="t-row"><span>الإيراد</span><b>' + money(revAt(v)) + '</b></div>' +
+      '<div class="t-row"><span>التكلفة</span><b>' + money(costAt(v)) + '</b></div>' +
+      '<div class="t-row"><span>' + (p>=0?'الربح':'الخسارة') + '</span><b style="color:' + (p>=0?css("--good-ink"):css("--bad-ink")) + '">' + money(Math.abs(p)) + '</b></div>';
+    tip.classList.add("on");
+    var lx = (ev.clientX - box.left) * (wrap.clientWidth / box.width);
+    tip.style.left = Math.max(6, Math.min(wrap.clientWidth - 176, lx - 85)) + "px";
+    tip.style.top  = "14px";
+  });
+  hit.addEventListener("mouseleave", function(){ hair.setAttribute("opacity", 0); tip.classList.remove("on"); });
+  g.appendChild(hit);
+
+  svg.appendChild(g);
+}
+
+/* ── levers ───────────────────────────────────────────────── */
+function drawLevers(r){
+  var base = r.profit;
+  var fixedNow = r.fixed;
+  var list = [
+    {k:"ترفع السعر 10%",            p:profitWith({price: r.price*1.1})},
+    {k:"تنزّل تكلفة المنتج 10%",     p:profitWith({cogs: Math.max(0,num("cogs"))*0.9})},
+    {k:"تزوّد الطلبات 10%",          p:profitWith({orders: r.orders*1.1})},
+    {k:"توفّر 10% من الإعلانات",     p:profitWith({ads: r.ads*0.9})},
+    {k:"توفّر 10% من الثابت",        p:profitWith({fixed: fixedNow*0.9})}
+  ];
+  if (r.cod){
+    list.push({k:"ترفع نسبة التسليم 10%", p:profitWith({dRate: Math.min(1, r.dRate*1.1)})});
+  }
+  list.forEach(function(l){ l.gain = l.p - base; });
+  list.sort(function(a,b){ return b.gain - a.gain; });
+  var max = Math.max.apply(null, list.map(function(l){ return Math.abs(l.gain); })) || 1;
+
+  var host = $("levers");
+  host.textContent = "";
+  list.forEach(function(l, i){
+    var row = document.createElement("div");
+    row.className = "lever" + (i === 0 ? " top" : "");
+    row.innerHTML =
+      '<span class="lever-k"><span class="rank">' + (i+1) + '</span>' + l.k + '</span>' +
+      '<span class="lever-bar"><i style="width:' + (Math.abs(l.gain)/max*100).toFixed(1) + '%"></i></span>' +
+      '<span class="lever-v">+' + money(Math.max(0,l.gain)) + '</span>';
+    host.appendChild(row);
+  });
+}
+
+/* ── KPI rail ─────────────────────────────────────────────── */
+function drawKPIs(r){
+  var u = CUR[cur];
+  var W = unitWord(r);
+  var rows = [
+    {k:"هامش الربح الصافي", s:"من كل 100 بتبيعها",
+     v: isFinite(r.netMargin) ? pct(r.netMargin) : "—",
+     c: !isFinite(r.netMargin) ? "" : r.netMargin >= .15 ? "good" : r.netMargin >= .05 ? "warn" : "bad"},
+    {k: r.cod ? "ربح الطلب الواصل" : "ربح الطلب الواحد", s:"بعد كل التكاليف",
+     v: r.delivered > 0 ? money(r.profit/r.delivered,1) + " " + u : "—",
+     c: r.profit >= 0 ? "good" : "bad"},
+    {k:"هامش المساهمة", s:"قبل الإعلانات والثابت",
+     v: money(r.cm,1) + " " + u + "  ·  " + (isFinite(r.cmPct)?pct(r.cmPct,0):"—"),
+     c: r.cm > 0 ? "good" : "bad"},
+    {k:"نقطة التعادل", s: W + " / شهر",
+     v: isFinite(r.beOrders) ? fmt(Math.ceil(r.beOrders)) : "مستحيلة",
+     c: isFinite(r.beOrders) ? "" : "bad"},
+    {k:"هامش الأمان", s:"قد إيه المبيعات تنزل قبل الخسارة",
+     v: isFinite(r.safety) ? pct(r.safety,0) : "—",
+     c: !isFinite(r.safety) ? "" : r.safety >= .25 ? "good" : r.safety >= 0 ? "warn" : "bad"},
+    {k:"أقصى CPA مسموح", s:"الحالي: " + money(r.cac,1) + " " + u,
+     v: money(r.maxCPA,1) + " " + u,
+     c: r.cac <= r.maxCPA ? "good" : "bad"},
+    {k:"ROAS التعادل", s:"الحالي: " + (isFinite(r.roas)?fmt(r.roas,2):"—"),
+     v: isFinite(r.beRoas) ? fmt(r.beRoas,2) : "—",
+     c: (isFinite(r.roas) && isFinite(r.beRoas) && r.roas >= r.beRoas) ? "good" : "bad"}
+  ];
+  if (r.cod){
+    rows.push({k:"نسبة التسليم للتعادل", s:"الحالي: " + pct(r.dRate,0),
+      v: isFinite(r.beDeliver) ? pct(Math.max(0,r.beDeliver),0) : "—",
+      c: (isFinite(r.beDeliver) && r.dRate >= r.beDeliver) ? "good" : "bad"});
+  }
+
+  var host = $("kpis");
+  host.textContent = "";
+  rows.forEach(function(x){
+    var d = document.createElement("div");
+    d.className = "kpi";
+    d.innerHTML = '<span class="kpi-k">' + x.k + '<small>' + x.s + '</small></span>' +
+                  '<span class="kpi-v ' + (x.c||"") + '">' + x.v + '</span>';
+    host.appendChild(d);
+  });
+}
+
+/* ── P&L table ────────────────────────────────────────────── */
+function drawTable(r){
+  var tb = $("pnlTable").querySelector("tbody");
+  tb.textContent = "";
+  function line(k, v, cls){
+    var tr = document.createElement("tr");
+    if (cls) tr.className = cls;
+    var share = r.revenue > 0 ? v / r.revenue : NaN;
+    tr.innerHTML = "<td>" + k + "</td>" +
+      '<td class="n">' + money(v) + "</td>" +
+      '<td class="n">' + (isFinite(share) ? pct(share) : "—") + "</td>" +
+      '<td class="n">' + (r.delivered > 0 ? money(v/r.delivered,1) : "—") + "</td>";
+    tb.appendChild(tr);
+  }
+  line("الإيراد", r.revenue);
+  line("− تكلفة المنتج / الخدمة", -r.cogsTot);
+  line("− الشحن والتغليف والمرتجع", -r.shipTot);
+  line("− رسوم الدفع", -r.feeTot);
+  line("= هامش المساهمة", r.contrib, "sub");
+  line("− التسويق", -r.ads);
+  line("− المصاريف الثابتة", -r.fixed);
+  line("= صافي الربح", r.profit, "sum");
+}
+
+/* ── actions ──────────────────────────────────────────────── */
+function drawActions(r){
+  var u = " " + CUR[cur];
+  var out = [];
+  function add(sev, label, html){ out.push({sev:sev, label:label, html:html}); }
+
+  var W = unitWord(r);
+  if (r.cm <= 0){
+    add("critical","خطر","كل " + W + " بيخسّرك <b>" + money(Math.abs(r.cm),1) + u + "</b> قبل ما تحسب الإعلانات والثابت أصلاً. زيادة المبيعات هنا بتكبّر الخسارة مش بتصلّحها — لازم ترفع السعر أو تنزّل تكلفة الطلب الأول.");
+  } else if (r.profit < 0){
+    var gap = Math.ceil(r.beOrders - r.delivered);
+    add("critical","خسارة","بتخسر <b>" + money(Math.abs(r.profit)) + u + "</b> شهرياً. محتاج <b>" + fmt(gap) + "</b> " + W + " زيادة (إجمالي <b>" + fmt(Math.ceil(r.beOrders)) + "</b>) عشان توصل للتعادل" + (r.cod ? "، يعني <b>" + fmt(Math.ceil(r.beRaw)) + "</b> طلب داخل بنفس نسب التأكيد والتسليم." : "."));
+  } else {
+    add("good","صحي","بتكسب <b>" + money(r.profit) + u + "</b> شهرياً بهامش صافي <b>" + pct(r.netMargin) + "</b>، وأنت فوق نقطة التعادل بـ <b>" + fmt(Math.round(r.delivered - r.beOrders)) + "</b> " + W + ".");
+  }
+
+  if (r.cm > 0 && r.cac > r.maxCPA){
+    add("critical","التسويق","الـ CPA الحالي <b>" + money(r.cac,1) + u + "</b> أعلى من هامش المساهمة <b>" + money(r.maxCPA,1) + u + "</b> — يعني كل طلب جديد بيزوّد الخسارة. اقفل أسوأ الحملات أو انزّل الميزانية لحد ما الـ CPA ينزل تحت الرقم ده.");
+  } else if (r.cm > 0 && r.cac > r.maxCPA * 0.75){
+    add("warning","التسويق","الـ CPA <b>" + money(r.cac,1) + u + "</b> بياكل <b>" + pct(r.cac/r.maxCPA,0) + "</b> من هامش المساهمة. المساحة ضيقة — أي غلاوة في الـ CPM هتوديك للخسارة.");
+  }
+
+  if (r.cod && r.dRate < 0.72){
+    var rtoCost = r.returned * (Math.max(0,num("rto")) + Math.max(0,num("pack")));
+    add("warning","المرتجعات","نسبة التسليم <b>" + pct(r.dRate,0) + "</b> — <b>" + fmt(Math.round(r.returned)) + "</b> طلب بيرجع شهرياً بتكلفة <b>" + money(rtoCost) + u + "</b>. محتاج توصل <b>" + (isFinite(r.beDeliver)?pct(Math.max(0,r.beDeliver),0):"—") + "</b> على الأقل عشان تتعادل. اشتغل على تأكيد واتساب قبل الشحن ودفعة مقدمة على الطلبات الكبيرة.");
+  }
+  if (r.cod && r.cRate < 0.65){
+    add("warning","التأكيد","نسبة التأكيد <b>" + pct(r.cRate,0) + "</b> فقط — بتدفع تكلفة إعلان على طلبات مش بتتشحن أصلاً. سرعة الرد على الطلب الجديد هي أكبر عامل هنا.");
+  }
+  if (r.revenue > 0 && r.fixed / r.revenue > 0.32){
+    add("warning","الثابت","المصاريف الثابتة <b>" + pct(r.fixed/r.revenue,0) + "</b> من الإيراد. البيزنس محمّل — أي شهر ضعيف هيحوّل الربح لخسارة بسرعة.");
+  }
+  if (isFinite(r.safety) && r.safety > 0 && r.safety < 0.2){
+    add("warning","هشاشة","هامش الأمان <b>" + pct(r.safety,0) + "</b> بس. لو المبيعات نزلت الرقم ده تكون في الخسارة — ده وضع مش بيتحمل موسم بطيء.");
+  }
+  if (isFinite(r.netMargin) && r.netMargin > 0 && r.netMargin < 0.05){
+    add("warning","هامش رفيع","الهامش الصافي <b>" + pct(r.netMargin) + "</b> — أي زيادة 5% في تكلفة المنتج أو الشحن بتاكل الربح كله.");
+  }
+
+  /* always close with the top lever */
+  var base = r.profit;
+  var cands = [
+    {k:"ترفع السعر 10%", p:profitWith({price:r.price*1.1})},
+    {k:"تنزّل تكلفة المنتج 10%", p:profitWith({cogs:Math.max(0,num("cogs"))*0.9})},
+    {k:"تزوّد الطلبات 10%", p:profitWith({orders:r.orders*1.1})},
+    {k:"توفّر 10% من الإعلانات", p:profitWith({ads:r.ads*0.9})},
+    {k:"توفّر 10% من الثابت", p:profitWith({fixed:r.fixed*0.9})}
+  ];
+  if (r.cod) cands.push({k:"ترفع نسبة التسليم 10%", p:profitWith({dRate:Math.min(1,r.dRate*1.1)})});
+  cands.sort(function(a,b){ return b.p - a.p; });
+  var best = cands[0];
+  add("info","الأولوية","أكبر رافعة عندك دلوقتي: <b>" + best.k + "</b> — لوحدها بتزوّد الربح <b>" + money(best.p - base) + u + "</b> في الشهر.");
+
+  var host = $("acts");
+  host.textContent = "";
+  out.forEach(function(a){
+    var d = document.createElement("div");
+    d.className = "act"; d.setAttribute("data-sev", a.sev);
+    d.innerHTML = '<span class="chip">' + a.label + '</span><p>' + a.html + '</p>';
+    host.appendChild(d);
+  });
+}
+
+/* ── main render ──────────────────────────────────────────── */
+var raf = null;
+function recalc(){
+  if (raf) cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(function(){
+    var r = calc();
+
+    $("fixedTotal").textContent = money(r.fixed);
+    $("cacTag").textContent = "CPA " + (r.delivered > 0 ? money(r.cac,1) : "—");
+    $("codRows").classList.toggle("collapsed", !r.cod);
+
+    var v = $("verdict");
+    var win = r.profit >= 0;
+    v.setAttribute("data-state", win ? "profit" : "loss");
+    $("stamp").textContent = win ? "ربح" : "خسارة";
+    $("netProfit").textContent = (win ? "" : "−") + money(Math.abs(r.profit));
+
+    var note;
+    if (r.cm <= 0){
+      note = "كل طلب بيخسّرك فلوس قبل المصاريف الثابتة أصلاً — الحجم مش هينقذ الموقف.";
+    } else if (win){
+      note = "على إيراد " + money(r.revenue) + " " + CUR[cur] + " من " + fmt(Math.round(r.delivered)) + " " + unitWord(r) + "، بهامش " + pct(r.netMargin) + ".";
+    } else {
+      note = "ناقصك " + money(Math.abs(r.profit)) + " " + CUR[cur] + " شهرياً — يعني " + fmt(Math.ceil(r.beOrders - r.delivered)) + " " + unitWord(r) + " زيادة.";
+    }
+    $("verdictNote").textContent = note;
+
+    drawKPIs(r);
+    drawWaterfall(r);
+    drawBreakEven(r);
+    drawLevers(r);
+    drawActions(r);
+    drawTable(r);
+  });
+}
+
+/* ── presets ──────────────────────────────────────────────── */
+var PRESETS = {
+  ecom:{ cur:"EGP", cod:true, orders:600, price:750, cogs:300, ship:55, pack:15, fee:2.5, ads:45000,
+    confirm:75, deliver:70, rto:45,
+    fixed:[{name:"إيجار المخزن",amount:10000},{name:"مرتبات وأجور",amount:20000},{name:"اشتراكات وبرامج",amount:3500},{name:"مصاريف أخرى",amount:4500}] },
+  cafe:{ cur:"EGP", cod:false, orders:2400, price:130, cogs:42, ship:0, pack:6, fee:1.5, ads:12000,
+    confirm:100, deliver:100, rto:0,
+    fixed:[{name:"إيجار المحل",amount:35000},{name:"مرتبات الفريق",amount:60000},{name:"كهرباء ومياه",amount:9000},{name:"صيانة ومتنوعة",amount:7000}] },
+  agency:{ cur:"EGP", cod:false, orders:14, price:22000, cogs:5000, ship:0, pack:0, fee:3, ads:15000,
+    confirm:100, deliver:100, rto:0,
+    fixed:[{name:"إيجار المكتب",amount:18000},{name:"مرتبات",amount:150000},{name:"أدوات واشتراكات",amount:12000},{name:"مصاريف إدارية",amount:8000}] },
+  saas:{ cur:"USD", cod:false, orders:520, price:39, cogs:5, ship:0, pack:0, fee:3, ads:6000,
+    confirm:100, deliver:100, rto:0,
+    fixed:[{name:"Salaries",amount:11000},{name:"Infra & hosting",amount:1800},{name:"Tools",amount:900},{name:"Other",amount:600}] },
+  retail:{ cur:"SAR", cod:false, orders:900, price:210, cogs:118, ship:0, pack:4, fee:2, ads:9000,
+    confirm:100, deliver:100, rto:0,
+    fixed:[{name:"إيجار",amount:22000},{name:"مرتبات",amount:34000},{name:"كهرباء وخدمات",amount:5000},{name:"أخرى",amount:4000}] }
+};
+
+function apply(p){
+  $("orders").value = p.orders; $("price").value = p.price;
+  $("cogs").value = p.cogs; $("ship").value = p.ship; $("pack").value = p.pack; $("fee").value = p.fee;
+  $("ads").value = p.ads;
+  $("codOn").checked = !!p.cod;
+  $("confirm").value = p.confirm; $("deliver").value = p.deliver; $("rto").value = p.rto;
+  setFixed(p.fixed);
+  if (p.cur){ cur = p.cur; $("currency").value = p.cur; }
+  paintCurrency();
+  recalc();
+}
+function paintCurrency(){
+  var u = CUR[cur] || cur;
+  [].slice.call(document.querySelectorAll(".cur-unit")).forEach(function(n){ n.textContent = u; });
+}
+
+/* ── persistence ──────────────────────────────────────────── */
+var KEY = "pnl_calc_v1";
+function save(){
+  var ids = ["orders","price","cogs","ship","pack","fee","ads","confirm","deliver","rto"];
+  var data = {cur:cur, cod:$("codOn").checked, fixed:readFixed(), vals:{}};
+  ids.forEach(function(i){ data.vals[i] = $(i).value; });
+  try{
+    localStorage.setItem(KEY, JSON.stringify(data));
+    $("savedNote").textContent = "اتحفظ على الجهاز — هيفتح بنفس الأرقام المرة الجاية.";
+  }catch(e){
+    $("savedNote").textContent = "الحفظ مش متاح في المتصفح ده.";
+  }
+}
+function load(){
+  var raw;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ return false; }
+  if (!raw) return false;
+  try{
+    var d = JSON.parse(raw);
+    Object.keys(d.vals || {}).forEach(function(k){ if ($(k)) $(k).value = d.vals[k]; });
+    $("codOn").checked = !!d.cod;
+    if (d.fixed && d.fixed.length) setFixed(d.fixed);
+    if (d.cur && CUR[d.cur]){ cur = d.cur; $("currency").value = d.cur; }
+    $("savedNote").textContent = "الأرقام دي محفوظة على جهازك.";
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ── wiring ───────────────────────────────────────────────── */
+document.addEventListener("input", function(e){
+  if (e.target.closest(".ledger") && (e.target.tagName === "INPUT")) recalc();
+});
+$("codOn").addEventListener("change", recalc);
+$("btnAddFixed").addEventListener("click", function(){
+  $("fixedRows").appendChild(fixedRowEl("بند جديد", 0));
+  recalc();
+});
+$("currency").addEventListener("change", function(){ cur = this.value; paintCurrency(); recalc(); });
+$("preset").addEventListener("change", function(){ if (PRESETS[this.value]) apply(PRESETS[this.value]); });
+$("btnSave").addEventListener("click", save);
+$("btnPrint").addEventListener("click", function(){ window.print(); });
+$("btnReset").addEventListener("click", function(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $("savedNote").textContent = "";
+  $("preset").value = "";
+  apply(PRESETS.ecom);
+});
+
+var rt = null;
+window.addEventListener("resize", function(){
+  clearTimeout(rt);
+  rt = setTimeout(recalc, 140);
+});
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+if (mq.addEventListener) mq.addEventListener("change", recalc);
+new MutationObserver(recalc).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+
+/* boot */
+setFixed(DEFAULT_FIXED);
+if (!load()) { /* defaults already in markup */ }
+paintCurrency();
+recalc();
+
+})();
+</script>
+</body>
+</html>
