@@ -10,11 +10,41 @@ google-ads.yaml
 *_token
 google_ads.yaml
 
+# GA4 credentials (NEVER commit)
+ga4_oauth_client.json
+ga4_service_account.json
+.ga4_token.json
+
 # Local server data cache (regenerated)
 gads_data.json
+ga4_data.json
 
 # Local config
 .claude/
 .DS_Store
 5roosters_meta.env
 5roosters_data.json
+junior_shopify.env
+.junior_cache/
+
+# Snapchat Marketing API (NEVER commit)
+snapchat.env
+.snap_token.json
+
+# Microsoft Clarity Data Export API (NEVER commit)
+clarity.env
+clarity_data.json
+
+# Junior unified dashboard data (contains business figures)
+junior_data.json
+
+# Catch-all for credential files — this repo is public, so no .env ever gets tracked
+*.env
+.ll_token.json
+.ll_token.txt
+.*_token.json
+.*_token.txt
+
+# Dependencies
+node_modules/
+.netlify/
