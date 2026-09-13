@@ -1,0 +1,48 @@
+{
+  "_comment": "Junior - Old. Fill page_id, targeting, pixel, captions and design files, then run. Every object is created PAUSED.",
+  "ad_account_id": "act_1672376679865023",
+  "page_id": "PUT_JUNIOR_FACEBOOK_PAGE_ID",
+  "instagram_user_id": "PUT_JUNIOR_IG_ACCOUNT_ID_OR_REMOVE",
+
+  "campaign": {
+    "name": "Cold Audience - Dark ads only",
+    "objective": "OUTCOME_SALES",
+    "special_ad_categories": []
+  },
+
+  "adset": {
+    "name": "6 DARK ADS",
+    "daily_budget": "PUT_DAILY_BUDGET_IN_MINOR_UNITS_E_G_50000_FOR_500_EGP",
+    "optimization_goal": "OFFSITE_CONVERSIONS",
+    "billing_event": "IMPRESSIONS",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "promoted_object": {
+      "pixel_id": "PUT_PIXEL_ID",
+      "custom_event_type": "PURCHASE"
+    },
+    "targeting": {
+      "geo_locations": { "countries": ["EG"] },
+      "age_min": 18,
+      "age_max": 65,
+      "targeting_automation": { "advantage_audience": 0 }
+    }
+  },
+
+  "ad_defaults": {
+    "link": "PUT_THE_ONE_LANDING_PAGE_URL",
+    "cta": "SHOP_NOW",
+    "headline": "",
+    "description": "",
+    "disable_advantage_enhancements": true,
+    "url_tags": "utm_source=facebook&utm_medium=paid&utm_campaign=cold_dark_ads&utm_content={{ad.name}}"
+  },
+
+  "ads": [
+    { "name": "DARK_01", "image": "designs/design_01.jpg", "caption": "PUT CAPTION FOR DESIGN 1" },
+    { "name": "DARK_02", "image": "designs/design_02.jpg", "caption": "PUT CAPTION FOR DESIGN 2" },
+    { "name": "DARK_03", "image": "designs/design_03.jpg", "caption": "PUT CAPTION FOR DESIGN 3" },
+    { "name": "DARK_04", "image": "designs/design_04.jpg", "caption": "PUT CAPTION FOR DESIGN 4" },
+    { "name": "DARK_05", "image": "designs/design_05.jpg", "caption": "PUT CAPTION FOR DESIGN 5" },
+    { "name": "DARK_06", "image": "designs/design_06.jpg", "caption": "PUT CAPTION FOR DESIGN 6" }
+  ]
+}

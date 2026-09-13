@@ -48,3 +48,8 @@ junior_data.json
 # Dependencies
 node_modules/
 .netlify/
+
+# dark ads builder — real config (ids/urls) and run output stay local
+dark_ads_config.json
+dark_ads_created.json
+designs/
