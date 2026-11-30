@@ -24,6 +24,8 @@ ga4_data.json
 .DS_Store
 5roosters_meta.env
 5roosters_data.json
+pixi_meta.env
+pixi_data.json
 junior_shopify.env
 .junior_cache/
 

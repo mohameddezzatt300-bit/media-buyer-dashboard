@@ -1,0 +1,100 @@
+name: Refresh PIXI Dashboard
+
+on:
+  schedule:
+    # Every day at 06:20 UTC (08:20 / 09:20 Cairo). Offset from the 5 Roosters
+    # refresh so the two jobs don't race each other pushing to main.
+    - cron: '20 6 * * *'
+  workflow_dispatch:
+    inputs:
+      date_preset:
+        description: 'Meta date preset (ignored if since/until provided)'
+        type: choice
+        default: 'last_30d'
+        options:
+          - last_7d
+          - last_14d
+          - last_30d
+          - last_90d
+          - this_month
+          - last_month
+      time_range_since:
+        description: 'Custom start date YYYY-MM-DD (optional, overrides preset)'
+        type: string
+        required: false
+      time_range_until:
+        description: 'Custom end date YYYY-MM-DD (optional, overrides preset)'
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-pixi
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      HAS_NETLIFY: ${{ secrets.PIXI_NETLIFY_SITE_ID != '' && secrets.NETLIFY_AUTH_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Pull Meta data
+        env:
+          # A PIXI-specific token wins; otherwise reuse the shared agency token.
+          META_ACCESS_TOKEN: ${{ secrets.PIXI_META_ACCESS_TOKEN || secrets.META_ACCESS_TOKEN }}
+          PIXI_AD_ACCOUNT_ID: ${{ secrets.PIXI_AD_ACCOUNT_ID }}
+          DATE_PRESET: ${{ github.event.inputs.date_preset || 'last_30d' }}
+          TIME_RANGE_SINCE: ${{ github.event.inputs.time_range_since }}
+          TIME_RANGE_UNTIL: ${{ github.event.inputs.time_range_until }}
+        run: python3 pull_meta.py --client pixi
+
+      - name: Build dashboard
+        env:
+          # Optional repo variables to tune verdicts without touching code.
+          PIXI_TARGET_ROAS: ${{ vars.PIXI_TARGET_ROAS }}
+          PIXI_MIN_ROAS: ${{ vars.PIXI_MIN_ROAS }}
+          PIXI_MIN_SPEND: ${{ vars.PIXI_MIN_SPEND }}
+          PIXI_MAX_FREQUENCY: ${{ vars.PIXI_MAX_FREQUENCY }}
+          PIXI_MAX_CPO_SHARE: ${{ vars.PIXI_MAX_CPO_SHARE }}
+        run: python3 build_pixi_dashboard.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pixi_media_dashboard.html
+          if git diff --cached --quiet; then
+            echo "No changes to dashboard."
+            exit 0
+          fi
+          git commit -m "chore: refresh PIXI dashboard ($(date -u +%Y-%m-%d))"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            echo "push attempt $i failed, retrying…"; sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Deploy to Netlify (optional)
+        if: env.HAS_NETLIFY == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.PIXI_NETLIFY_SITE_ID }}
+        run: |
+          mkdir -p dist
+          cp pixi_media_dashboard.html dist/index.html
+          npx --yes netlify-cli@latest deploy --prod --no-build --dir=dist \
+            --site="$NETLIFY_SITE_ID" --message="refresh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+      - name: Cleanup data file
+        if: always()
+        run: rm -f pixi_data.json pixi_meta.env
